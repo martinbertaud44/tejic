@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Tejič"/>
+<meta name="theme-color" content="#0d0d14"/>
+<link rel="manifest" href="manifest.json"/>
+<title>Tejič Kombini 24/7</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink:    #0d0d14;
+  --ink2:   #12121c;
+  --ink3:   #1a1a28;
+  --card:   rgba(255,255,255,.05);
+  --card2:  rgba(255,255,255,.08);
+  --border: rgba(255,255,255,.08);
+  --dim:    rgba(255,255,255,.04);
+  --tej-red:   #ff2244;
+  --tej-red2:  #ff4466;
+  --tej-green: #00e676;
+  --tej-green2:#69ffaa;
+  --tej-amber: #ffaa00;
+  --tej-blue:  #00aaff;
+  --white:  #ffffff;
+  --off:    #c8d0e0;
+  --muted:  #606880;
+  --tabh: 68px;
+  --st: env(safe-area-inset-top,44px);
+  --sb: env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink)}
+body{font-family:'Outfit',sans-serif;color:var(--white);overscroll-behavior:none}
+
+/* BG */
+.bg{position:fixed;inset:0;z-index:-3;background:radial-gradient(ellipse at 15% 0%,rgba(255,34,68,.1),transparent 45%),radial-gradient(ellipse at 85% 5%,rgba(0,230,118,.06),transparent 40%),radial-gradient(ellipse at 50% 100%,rgba(0,170,255,.07),transparent 50%),linear-gradient(180deg,#0d0d14 0%,#080810 100%)}
+.scanlines{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.018;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.8) 2px,rgba(255,255,255,.8) 3px)}
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:-1}
+.o1{width:500px;height:300px;background:rgba(255,34,68,.08);top:-100px;left:-100px;animation:drift 18s ease-in-out infinite}
+.o2{width:350px;height:350px;background:rgba(0,230,118,.05);top:30%;right:-80px;animation:drift 24s ease-in-out infinite reverse}
+.o3{width:300px;height:400px;background:rgba(0,170,255,.05);bottom:0;left:20%;animation:drift 20s ease-in-out infinite 5s}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-20px)}}
+
+/* LAYOUT */
+#app{height:100%;display:flex;flex-direction:column}
+.st-bar{height:var(--st);min-height:44px;flex-shrink:0}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pad{height:calc(var(--tabh) + var(--sb) + 16px)}
+.page{display:none}
+.page.active{display:block;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOPBAR */
+.topbar{flex-shrink:0;padding:0 18px 14px;display:flex;align-items:center;justify-content:space-between;position:relative}
+.topbar::after{content:'';position:absolute;bottom:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,34,68,.25),transparent)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-name{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--white);letter-spacing:-.02em}
+.brand-name span{color:var(--tej-red)}
+.badge-24{display:flex;align-items:center;gap:5px;background:rgba(255,34,68,.12);border:1px solid rgba(255,34,68,.25);border-radius:8px;padding:3px 9px;font-size:.6rem;font-weight:800;color:var(--tej-red2);letter-spacing:.1em;text-transform:uppercase}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--tej-green);animation:pulse 1.5s ease-in-out infinite;box-shadow:0 0 6px var(--tej-green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.tb-right{display:flex;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.95rem;cursor:pointer;position:relative;transition:background .15s,transform .12s}
+.icon-btn:active{transform:scale(.9);background:var(--card2)}
+.cart-pip{position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;background:var(--tej-red);color:#fff;font-size:.55rem;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);line-height:1;min-width:16px}
+
+/* SEARCH */
+.searchbar{padding:0 18px 14px;position:relative}
+.search-input{width:100%;padding:12px 16px 12px 44px;background:var(--card2);border:1px solid var(--border);border-radius:14px;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:500;color:var(--white);outline:none;transition:border-color .15s}
+.search-input::placeholder{color:var(--muted)}
+.search-input:focus{border-color:rgba(255,34,68,.35)}
+.search-ico{position:absolute;left:32px;top:50%;transform:translateY(-50%);font-size:.95rem}
+.search-results{position:absolute;top:calc(100%);left:18px;right:18px;background:rgba(14,14,22,.98);border:1px solid var(--border);border-radius:16px;display:none;z-index:200;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+.search-results.show{display:block}
+.sr-item{padding:11px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);transition:background .12s}
+.sr-item:last-child{border:none}
+.sr-item:active{background:var(--card2)}
+.sr-emoji{font-size:1.3rem;width:36px;height:36px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sr-name{font-size:.82rem;font-weight:700;color:var(--white)}
+.sr-cat{font-size:.65rem;font-weight:500;color:var(--muted)}
+.sr-price{margin-left:auto;font-size:.85rem;font-weight:800;color:var(--tej-amber)}
+
+/* HOME */
+.open-banner{margin:0 18px 16px;background:linear-gradient(135deg,rgba(0,230,118,.1),rgba(0,230,118,.04));border:1px solid rgba(0,230,118,.2);border-radius:18px;padding:13px 16px;display:flex;align-items:center;gap:12px}
+.ob-icon{font-size:1.7rem;flex-shrink:0}
+.ob-title{font-size:.88rem;font-weight:800;color:var(--tej-green2);margin-bottom:1px}
+.ob-sub{font-size:.68rem;font-weight:500;color:rgba(0,230,118,.5)}
+.ob-time{font-size:.72rem;font-weight:800;color:var(--tej-green);background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.2);border-radius:100px;padding:4px 12px;flex-shrink:0;margin-left:auto}
+
+/* HERO PROMO */
+.promo-hero{margin:0 18px 18px;background:linear-gradient(135deg,#1a0810,#260a18);border:1px solid rgba(255,34,68,.2);border-radius:22px;padding:20px 18px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(255,34,68,.1)}
+.promo-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--tej-red),var(--tej-amber),var(--tej-red));background-size:200%;animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{background-position:200% 0}}
+.promo-hero::after{content:'🏪';position:absolute;right:-8px;bottom:-14px;font-size:6rem;opacity:.07}
+.ph-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,34,68,.15);border:1px solid rgba(255,34,68,.3);border-radius:100px;padding:3px 12px;font-size:.58rem;font-weight:800;color:var(--tej-red2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.ph-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--white);letter-spacing:-.02em;line-height:1.1;margin-bottom:5px}
+.ph-title span{color:var(--tej-amber)}
+.ph-sub{font-size:.73rem;font-weight:500;color:var(--muted);margin-bottom:16px}
+.ph-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--tej-red),#cc001a);color:#fff;padding:10px 20px;border-radius:100px;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:800;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(255,34,68,.3);transition:transform .15s}
+.ph-btn:active{transform:scale(.95)}
+
+/* SECTION */
+.sh{display:flex;align-items:center;justify-content:space-between;padding:0 18px;margin-bottom:11px}
+.sh-title{font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sh-link{font-size:.74rem;font-weight:700;color:var(--tej-red2);background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif}
+
+/* CATÉGORIES */
+.cat-scroll{display:flex;gap:10px;overflow-x:auto;padding:0 18px 4px;scrollbar-width:none;margin-bottom:18px}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-chip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.cc-icon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.45rem;border:1px solid var(--border);transition:transform .15s,border-color .15s}
+.cat-chip:active .cc-icon{transform:scale(.9)}
+.cat-chip.active .cc-icon{border-color:var(--tej-red);box-shadow:0 0 0 2px rgba(255,34,68,.18)}
+.cc-label{font-size:.58rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.ci1{background:linear-gradient(135deg,#1a0a0a,#3a0a14)}
+.ci2{background:linear-gradient(135deg,#0a0a1a,#0a1030)}
+.ci3{background:linear-gradient(135deg,#0a1a0a,#0a280a)}
+.ci4{background:linear-gradient(135deg,#1a140a,#2a1c00)}
+.ci5{background:linear-gradient(135deg,#1a0a1a,#280a28)}
+.ci6{background:linear-gradient(135deg,#0a1414,#0a2020)}
+.ci7{background:linear-gradient(135deg,#181008,#281800)}
+
+/* PRODUITS GRID */
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 18px;margin-bottom:18px}
+.prod-card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s;position:relative}
+.prod-card:active{transform:scale(.97)}
+.pc-img{height:108px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;overflow:hidden}
+.pc-img .shine{position:absolute;top:10px;left:14px;width:28px;height:10px;background:rgba(255,255,255,.12);border-radius:50%;transform:rotate(-20deg);filter:blur(4px)}
+.pc-badge{position:absolute;top:8px;left:8px;font-size:.54rem;font-weight:800;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.05em}
+.pb-hot{background:rgba(255,34,68,.2);color:var(--tej-red2);border:1px solid rgba(255,34,68,.3)}
+.pb-new{background:rgba(0,170,255,.2);color:var(--tej-blue);border:1px solid rgba(0,170,255,.3)}
+.pb-promo{background:rgba(255,170,0,.2);color:var(--tej-amber);border:1px solid rgba(255,170,0,.3)}
+.pc-body{padding:10px 12px 12px}
+.pc-cat{font-size:.57rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.pc-name{font-size:.8rem;font-weight:700;color:var(--white);margin-bottom:7px;line-height:1.3}
+.pc-foot{display:flex;align-items:center;justify-content:space-between}
+.pc-price{font-size:.98rem;font-weight:800;color:var(--tej-amber)}
+.pc-add{width:28px;height:28px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--tej-red),#cc001a);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(255,34,68,.3);transition:transform .15s;font-weight:900}
+.pc-add:active{transform:scale(.85)}
+.pc-add.added{background:linear-gradient(135deg,var(--tej-green),#00b058)}
+.p1{background:linear-gradient(135deg,#1a0a10,#380a20)}
+.p2{background:linear-gradient(135deg,#0a100a,#0a2814)}
+.p3{background:linear-gradient(135deg,#0a0a1a,#0a1030)}
+.p4{background:linear-gradient(135deg,#1a140a,#2a2010)}
+.p5{background:linear-gradient(135deg,#1a0a1a,#280a28)}
+.p6{background:linear-gradient(135deg,#0a1414,#0a2020)}
+.p7{background:linear-gradient(135deg,#1a0a0a,#280808)}
+.p8{background:linear-gradient(135deg,#0a0a18,#10103a)}
+
+/* SERVICES RAPIDES */
+.quick-svc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 18px;margin-bottom:18px}
+.qs{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;transition:border-color .15s,transform .12s}
+.qs:active{transform:scale(.93);border-color:rgba(255,34,68,.3)}
+.qs-icon{font-size:1.35rem;margin-bottom:6px}
+.qs-name{font-size:.62rem;font-weight:700;color:var(--off);line-height:1.3}
+
+/* PANIER SHEET */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:400;opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.open{opacity:1;pointer-events:auto}
+.cart-sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;background:#12121c;border:1px solid var(--border);border-bottom:none;border-radius:24px 24px 0 0;z-index:401;transform:translateY(102%);transition:transform .38s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column;box-shadow:0 -16px 48px rgba(0,0,0,.7)}
+.cart-sheet.open{transform:translateY(0)}
+.cs-handle{width:36px;height:4px;background:rgba(255,255,255,.12);border-radius:100px;margin:12px auto 0}
+.cs-head{padding:16px 18px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.05)}
+.cs-title{font-size:1rem;font-weight:800;color:var(--white)}
+.cs-close{width:30px;height:30px;border-radius:50%;background:var(--card2);border:none;color:var(--white);display:flex;align-items:center;justify-content:center;font-size:.78rem;cursor:pointer}
+.cs-items{flex:1;overflow-y:auto;padding:13px 18px;display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+.cs-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 0}
+.cs-empty-icon{font-size:3rem;opacity:.25}
+.cs-empty-txt{font-size:.84rem;font-weight:600;color:var(--muted);text-align:center;line-height:1.6}
+.cart-item{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px 13px;display:flex;align-items:center;gap:11px}
+.ci-emoji{font-size:1.5rem;width:40px;height:40px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:.78rem;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-cat{font-size:.62rem;font-weight:500;color:var(--muted)}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.ci-price{font-size:.88rem;font-weight:800;color:var(--tej-amber)}
+.ci-qty{display:flex;align-items:center;gap:7px}
+.qb{width:24px;height:24px;border-radius:50%;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.75rem;font-weight:900;color:var(--white)}
+.qn{font-size:.78rem;font-weight:800;color:var(--white);min-width:16px;text-align:center}
+.cs-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.05);padding-bottom:calc(14px + var(--sb))}
+.tot-row{display:flex;justify-content:space-between;font-size:.79rem;font-weight:600;color:var(--muted);margin-bottom:7px}
+.tot-row.main{font-size:.94rem;font-weight:800;color:var(--white);border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:4px}
+.tot-row.main .v{color:var(--tej-amber)}
+.checkout-btn{width:100%;padding:15px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--tej-red),#cc001a);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 20px rgba(255,34,68,.3);transition:transform .15s;margin-top:12px}
+.checkout-btn:active{transform:scale(.98)}
+
+/* CATALOGUE */
+.cat-filters{display:flex;gap:8px;overflow-x:auto;padding:0 18px 14px;scrollbar-width:none}
+.cat-filters::-webkit-scrollbar{display:none}
+.cf-pill{flex-shrink:0;padding:7px 14px;border-radius:100px;font-size:.72rem;font-weight:700;color:var(--off);background:var(--card);border:1px solid var(--border);cursor:pointer;transition:all .15s;white-space:nowrap}
+.cf-pill.active{background:var(--tej-red);border-color:var(--tej-red);color:#fff;box-shadow:0 2px 12px rgba(255,34,68,.3)}
+
+/* SERVICES PAGE */
+.mobile-card{margin:0 18px 18px;background:linear-gradient(135deg,#0a1a0a,#0a2614);border:1px solid rgba(0,230,118,.2);border-radius:20px;padding:20px;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(0,230,118,.08)}
+.mobile-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--tej-green),rgba(0,230,118,.3),var(--tej-green));background-size:200%;animation:shimmer 3s linear infinite}
+.mobile-card::after{content:'📱';position:absolute;right:14px;bottom:8px;font-size:4.5rem;opacity:.1}
+.mc-label{font-size:.58rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,230,118,.6);margin-bottom:7px}
+.mc-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--white);margin-bottom:3px}
+.mc-sub{font-size:.7rem;font-weight:500;color:rgba(0,230,118,.5);margin-bottom:15px}
+.mc-plans{display:flex;gap:9px;margin-bottom:14px}
+.mc-plan{flex:1;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.15);border-radius:14px;padding:11px 8px;text-align:center;cursor:pointer;transition:border-color .15s}
+.mc-plan:active{border-color:rgba(0,230,118,.4)}
+.mc-pname{font-size:.63rem;font-weight:800;color:var(--tej-green2);margin-bottom:3px}
+.mc-pprice{font-size:.98rem;font-weight:800;color:var(--white);margin-bottom:2px}
+.mc-pdata{font-size:.58rem;font-weight:600;color:rgba(0,230,118,.45)}
+.mc-btn{width:100%;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--tej-green),#00b058);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:800;color:#000;cursor:pointer;transition:transform .15s}
+.mc-btn:active{transform:scale(.97)}
+
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px;margin-bottom:18px}
+.svc-item{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px 14px;cursor:pointer;transition:border-color .15s,transform .12s;position:relative;overflow:hidden}
+.svc-item:active{transform:scale(.96);border-color:rgba(255,34,68,.3)}
+.svc-item::after{content:attr(data-deco);position:absolute;right:4px;bottom:-4px;font-size:3rem;opacity:.07}
+.si-icon{font-size:1.5rem;margin-bottom:9px}
+.si-name{font-size:.82rem;font-weight:800;color:var(--white);margin-bottom:3px}
+.si-desc{font-size:.64rem;font-weight:500;color:var(--muted);line-height:1.4}
+
+/* PROFIL */
+.profile-hero{margin:14px 18px 16px;background:linear-gradient(135deg,#1a0810,#260a14);border:1px solid rgba(255,34,68,.15);border-radius:22px;padding:22px 18px;text-align:center;position:relative;overflow:hidden}
+.profile-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--tej-red),var(--tej-amber),var(--tej-red));background-size:200%;animation:shimmer 4s linear infinite}
+.p-av{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--tej-red),#880010);display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto 11px;box-shadow:0 4px 18px rgba(255,34,68,.25)}
+.p-name{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--white);margin-bottom:3px}
+.p-sub{font-size:.7rem;font-weight:500;color:var(--muted);margin-bottom:16px}
+.p-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pst{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;text-align:center}
+.pst-n{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--white)}
+.pst-l{font-size:.57rem;font-weight:700;color:var(--muted);margin-top:2px}
+
+.pmenu{padding:0 18px;display:flex;flex-direction:column;gap:9px}
+.pm-item{background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:border-color .15s}
+.pm-item:active{border-color:rgba(255,34,68,.3)}
+.pm-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.mi1{background:linear-gradient(135deg,#2a0a14,#cc001a)} .mi2{background:linear-gradient(135deg,#0a2a14,#00b058)}
+.mi3{background:linear-gradient(135deg,#2a1a00,#aa7000)} .mi4{background:linear-gradient(135deg,#0a1a2a,#006699)}
+.mi5{background:linear-gradient(135deg,#1a0a2a,#6600aa)}
+.pm-info{flex:1}
+.pm-title{font-size:.84rem;font-weight:700;color:var(--white);margin-bottom:1px}
+.pm-sub{font-size:.65rem;font-weight:500;color:var(--muted)}
+.pm-arrow{color:var(--muted);font-size:.85rem}
+
+/* TABBAR */
+.tabbar{flex-shrink:0;background:rgba(10,10,18,.93);backdrop-filter:blur(24px) saturate(180%);border-top:1px solid rgba(255,34,68,.08);display:flex;padding-bottom:var(--sb);box-shadow:0 -4px 24px rgba(0,0,0,.5)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 8px;border:none;background:none;font-family:'Outfit',sans-serif;cursor:pointer;gap:3px;position:relative}
+.tab-icon{font-size:1.2rem;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.tab-label{font-size:.56rem;font-weight:700;color:var(--muted);letter-spacing:.04em;transition:color .15s}
+.tab.active .tab-label{color:var(--tej-red2)}
+.tab.active .tab-icon{transform:scale(1.12)}
+.tab-line{position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:2px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--tej-red),var(--tej-amber));opacity:0;transition:opacity .2s}
+.tab.active .tab-line{opacity:1}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--tabh) + var(--sb) + 14px);left:50%;transform:translateX(-50%) translateY(14px);background:rgba(18,18,28,.97);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:100px;padding:10px 20px;z-index:500;font-size:.78rem;font-weight:700;color:var(--off);white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.34,1.56,.64,1),opacity .28s}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.mt{margin-top:18px} .mb{margin-bottom:18px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="scanlines"></div>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="toast" id="toast"></div>
+
+<!-- OVERLAY + PANIER -->
+<div class="ov" id="ov" onclick="closeCart()"></div>
+<div class="cart-sheet" id="cartSheet">
+  <div class="cs-handle"></div>
+  <div class="cs-head">
+    <div class="cs-title">🛒 Mon panier</div>
+    <button class="cs-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cs-items" id="cartItems">
+    <div class="cs-empty">
+      <div class="cs-empty-icon">🛒</div>
+      <div class="cs-empty-txt">Panier vide.<br/>Le kombini est ouvert 24h/24 !</div>
+    </div>
+  </div>
+  <div class="cs-foot" id="cartFoot" style="display:none">
+    <div class="tot-row"><span>Sous-total</span><span id="sub-txt">0 FꝂ</span></div>
+    <div class="tot-row"><span>Livraison</span><span id="ship-txt">Gratuite 🎉</span></div>
+    <div class="tot-row main"><span>Total</span><span class="v" id="tot-txt">0 FꝂ</span></div>
+    <button class="checkout-btn" onclick="checkout()">Commander — <span id="co-txt">0 FꝂ</span></button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="st-bar"></div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-name">Tejič</div>
+      <div class="badge-24"><div class="live-dot"></div>24/7</div>
+    </div>
+    <div class="tb-right">
+      <div class="icon-btn" onclick="toast('🔔 Aucune notification')">🔔</div>
+      <div class="icon-btn" onclick="openCart()">🛒<div class="cart-pip" id="cartPip">0</div></div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="searchbar">
+    <span class="search-ico">🔍</span>
+    <input class="search-input" id="searchInput" placeholder="Chercher dans le kombini…" autocomplete="off"/>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <div class="scroll" id="scrollEl">
+
+    <!-- ══ ACCUEIL ══ -->
+    <div class="page active" id="page-home">
+      <div class="open-banner">
+        <div class="ob-icon">🏪</div>
+        <div>
+          <div class="ob-title">Kombini ouvert maintenant</div>
+          <div class="ob-sub">Livraison en 25 min · Damehishiwa & alentours</div>
+        </div>
+        <div class="ob-time" id="live-time">--:--</div>
+      </div>
+
+      <div class="promo-hero">
+        <div class="ph-tag">⚡ Offre flash</div>
+        <div class="ph-title">Minuit<br/><span>-20%</span> sur tout</div>
+        <div class="ph-sub">Tous les jours de 00h à 06h · Code : NUIT20</div>
+        <button class="ph-btn" onclick="switchTab('catalogue')">🛍️ En profiter</button>
+      </div>
+
+      <div class="sh"><div class="sh-title">// Catégories</div></div>
+      <div class="cat-scroll mb" id="home-cats">
+        <div class="cat-chip active" onclick="selectCat('all',this)"><div class="cc-icon ci1">🌟</div><div class="cc-label">Tout</div></div>
+        <div class="cat-chip" onclick="selectCat('snacks',this)"><div class="cc-icon ci2">🍜</div><div class="cc-label">Snacks</div></div>
+        <div class="cat-chip" onclick="selectCat('boissons',this)"><div class="cc-icon ci3">🧋</div><div class="cc-label">Boissons</div></div>
+        <div class="cat-chip" onclick="selectCat('hygiene',this)"><div class="cc-icon ci4">🧴</div><div class="cc-label">Hygiène</div></div>
+        <div class="cat-chip" onclick="selectCat('papeterie',this)"><div class="cc-icon ci5">🖊️</div><div class="cc-label">Papeterie</div></div>
+        <div class="cat-chip" onclick="selectCat('tech',this)"><div class="cc-icon ci6">🔌</div><div class="cc-label">Tech</div></div>
+        <div class="cat-chip" onclick="selectCat('frais',this)"><div class="cc-icon ci7">🥗</div><div class="cc-label">Frais</div></div>
+      </div>
+
+      <div class="sh">
+        <div class="sh-title">// Populaires ce soir</div>
+        <button class="sh-link" onclick="switchTab('catalogue')">Tout →</button>
+      </div>
+      <div class="prod-grid" id="home-prods"></div>
+
+      <div class="sh mt"><div class="sh-title">// Services kombini</div></div>
+      <div class="quick-svc mt">
+        <div class="qs" onclick="toast('🏧 Retrait gratuit jusqu\'à 200 FꝂ/jour')"><div class="qs-icon">🏧</div><div class="qs-name">ATM Tejič</div></div>
+        <div class="qs" onclick="switchTab('services')"><div class="qs-icon">📱</div><div class="qs-name">Tejič Mobile</div></div>
+        <div class="qs" onclick="toast('📦 Retrait colis disponible 24h/24')"><div class="qs-icon">📦</div><div class="qs-name">Colis</div></div>
+        <div class="qs" onclick="toast('🎮 Steam · PSN · Nintendo · Xbox')"><div class="qs-icon">🎮</div><div class="qs-name">Jeux</div></div>
+        <div class="qs" onclick="toast('☕ Café, thé, chocolat chaud — 1 FꝂ')"><div class="qs-icon">☕</div><div class="qs-name">Café chaud</div></div>
+        <div class="qs" onclick="toast('🖨️ Impression A4/A3 couleur & N/B')"><div class="qs-icon">🖨️</div><div class="qs-name">Impression</div></div>
+      </div>
+      <div class="pad"></div>
+    </div>
+
+    <!-- ══ CATALOGUE ══ -->
+    <div class="page" id="page-catalogue">
+      <div style="padding:14px 18px 0"><div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--white);margin-bottom:14px">Catalogue 🏪</div></div>
+      <div class="cat-filters">
+        <div class="cf-pill active" onclick="filterCat('all',this)">🌟 Tout</div>
+        <div class="cf-pill" onclick="filterCat('snacks',this)">🍜 Snacks</div>
+        <div class="cf-pill" onclick="filterCat('boissons',this)">🧋 Boissons</div>
+        <div class="cf-pill" onclick="filterCat('hygiene',this)">🧴 Hygiène</div>
+        <div class="cf-pill" onclick="filterCat('papeterie',this)">🖊️ Papeterie</div>
+        <div class="cf-pill" onclick="filterCat('tech',this)">🔌 Tech</div>
+        <div class="cf-pill" onclick="filterCat('frais',this)">🥗 Frais</div>
+      </div>
+      <div class="prod-grid" id="cat-prods"></div>
+      <div class="pad"></div>
+    </div>
+
+    <!-- ══ SERVICES ══ -->
+    <div class="page" id="page-services">
+      <div style="padding:14px 18px 14px"><div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--white)">Services 🔧</div></div>
+      <div class="mobile-card">
+        <div class="mc-label">📱 Opérateur mobile</div>
+        <div class="mc-title">Tejič Mobile</div>
+        <div class="mc-sub">Sans engagement · Réseau Bouygues Kochako</div>
+        <div class="mc-plans">
+          <div class="mc-plan" onclick="toast('📱 Forfait Solo — 5 FꝂ/mois')"><div class="mc-pname">Solo</div><div class="mc-pprice">5 FꝂ</div><div class="mc-pdata">5 Go · Appels illimités</div></div>
+          <div class="mc-plan" onclick="toast('📱 Forfait Plus — 10 FꝂ/mois')"><div class="mc-pname">Plus</div><div class="mc-pprice">10 FꝂ</div><div class="mc-pdata">20 Go · Appels illimités</div></div>
+          <div class="mc-plan" onclick="toast('📱 Forfait Max — 18 FꝂ/mois')"><div class="mc-pname">Max</div><div class="mc-pprice">18 FꝂ</div><div class="mc-pdata">Illimité · 5G</div></div>
+        </div>
+        <button class="mc-btn" onclick="toast('📱 Choisir un forfait Tejič Mobile')">Choisir mon forfait →</button>
+      </div>
+      <div class="sh"><div class="sh-title">// Autres services</div></div>
+      <div class="svc-grid mt">
+        <div class="svc-item" data-deco="🏧" onclick="toast('🏧 ATM Tejič — Retrait gratuit jusqu\'à 200 FꝂ')"><div class="si-icon">🏧</div><div class="si-name">Tejič ATM</div><div class="si-desc">Retrait gratuit 24h/24 jusqu'à 200 FꝂ</div></div>
+        <div class="svc-item" data-deco="📦" onclick="toast('📦 Retrait et dépôt de colis 24h/24')"><div class="si-icon">📦</div><div class="si-name">Colis</div><div class="si-desc">Retrait & dépôt disponible 24h/24</div></div>
+        <div class="svc-item" data-deco="🎮" onclick="toast('🎮 Cartes cadeaux gaming disponibles')"><div class="si-icon">🎮</div><div class="si-name">Gaming</div><div class="si-desc">Steam, PSN, Nintendo, Xbox</div></div>
+        <div class="svc-item" data-deco="☕" onclick="toast('☕ Boissons chaudes — 1 FꝂ la tasse')"><div class="si-icon">☕</div><div class="si-name">Café chaud</div><div class="si-desc">Café, thé, chocolat · 1 FꝂ</div></div>
+        <div class="svc-item" data-deco="🖨️" onclick="toast('🖨️ Impression A4/A3 couleur & N/B')"><div class="si-icon">🖨️</div><div class="si-name">Impression</div><div class="si-desc">A4, A3, photo, documents</div></div>
+        <div class="svc-item" data-deco="💳" onclick="toast('💳 Recharge carte Tejič+ fidélité')"><div class="si-icon">💳</div><div class="si-name">Tejič+</div><div class="si-desc">Carte fidélité & rechargements</div></div>
+      </div>
+      <div class="pad"></div>
+    </div>
+
+    <!-- ══ PROFIL ══ -->
+    <div class="page" id="page-profile">
+      <div class="profile-hero">
+        <div class="p-av">👤</div>
+        <div class="p-name">Client Tejič</div>
+        <div class="p-sub">Connectez-vous pour vos avantages</div>
+        <div class="p-stats">
+          <div class="pst"><div class="pst-n">0</div><div class="pst-l">Commandes</div></div>
+          <div class="pst"><div class="pst-n" id="p-cart-count">0</div><div class="pst-l">En panier</div></div>
+          <div class="pst"><div class="pst-n">340+</div><div class="pst-l">Kombinis</div></div>
+        </div>
+      </div>
+      <div class="pmenu">
+        <div class="pm-item" onclick="openCart()"><div class="pm-ic mi1">🛒</div><div class="pm-info"><div class="pm-title">Mon panier</div><div class="pm-sub">Voir et modifier mes articles</div></div><div class="pm-arrow">›</div></div>
+        <div class="pm-item" onclick="toast('📦 Aucune commande en cours')"><div class="pm-ic mi2">📦</div><div class="pm-info"><div class="pm-title">Mes commandes</div><div class="pm-sub">Historique et suivi en temps réel</div></div><div class="pm-arrow">›</div></div>
+        <div class="pm-item" onclick="toast('💳 Carte Tejič+ — Points fidélité')"><div class="pm-ic mi3">💳</div><div class="pm-info"><div class="pm-title">Carte Tejič+</div><div class="pm-sub">Points fidélité et offres exclusives</div></div><div class="pm-arrow">›</div></div>
+        <div class="pm-item" onclick="switchTab('services')"><div class="pm-ic mi4">📱</div><div class="pm-info"><div class="pm-title">Tejič Mobile</div><div class="pm-sub">Gérer mon forfait mobile</div></div><div class="pm-arrow">›</div></div>
+        <div class="pm-item" onclick="toast('⚙️ Paramètres')"><div class="pm-ic mi5">⚙️</div><div class="pm-info"><div class="pm-title">Paramètres</div><div class="pm-sub">Notifications, langue, confidentialité</div></div><div class="pm-arrow">›</div></div>
+      </div>
+      <div style="text-align:center;margin:24px 18px 12px;font-size:.63rem;font-weight:600;color:var(--muted);line-height:2">Tejič Kombini 24/7 · Groupe Tejič · Damehishiwa<br/>v1.0.0 · © 2026 Tejič Group</div>
+      <div class="pad"></div>
+    </div>
+
+  </div>
+
+  <!-- TABBAR -->
+  <div class="tabbar">
+    <button class="tab active" id="tab-home" onclick="switchTab('home')"><div class="tab-line"></div><span class="tab-icon">🏠</span><span class="tab-label">Accueil</span></button>
+    <button class="tab" id="tab-catalogue" onclick="switchTab('catalogue')"><div class="tab-line"></div><span class="tab-icon">🛍️</span><span class="tab-label">Catalogue</span></button>
+    <button class="tab" id="tab-services" onclick="switchTab('services')"><div class="tab-line"></div><span class="tab-icon">🔧</span><span class="tab-label">Services</span></button>
+    <button class="tab" id="tab-profile" onclick="switchTab('profile')"><div class="tab-line"></div><span class="tab-icon">👤</span><span class="tab-label">Profil</span></button>
+  </div>
+</div>
+
+<script>
+const PRODUCTS=[
+  {id:1,name:"Ramen instant Kochol",cat:"snacks",emoji:"🍜",bg:"p2",badge:"hot",price:2},
+  {id:2,name:"Onigiri saumon",cat:"frais",emoji:"🍙",bg:"p3",badge:"new",price:2},
+  {id:3,name:"Boba tea taro",cat:"boissons",emoji:"🧋",bg:"p5",badge:null,price:3},
+  {id:4,name:"Canette Kochola",cat:"boissons",emoji:"🥤",bg:"p6",badge:"hot",price:2},
+  {id:5,name:"Chips algues nori",cat:"snacks",emoji:"🌿",bg:"p1",badge:null,price:2},
+  {id:6,name:"Gel mains aloe vera",cat:"hygiene",emoji:"🧴",bg:"p4",badge:null,price:3},
+  {id:7,name:"Câble USB-C 1m",cat:"tech",emoji:"🔌",bg:"p8",badge:"new",price:4},
+  {id:8,name:"Carnet A6 ligné",cat:"papeterie",emoji:"📓",bg:"p7",badge:null,price:2},
+  {id:9,name:"Sandwich club jambon",cat:"frais",emoji:"🥪",bg:"p3",badge:"hot",price:3},
+  {id:10,name:"Mochi glacé matcha",cat:"frais",emoji:"🍡",bg:"p2",badge:"new",price:3},
+  {id:11,name:"Eau pétillante 50cl",cat:"boissons",emoji:"💧",bg:"p6",badge:null,price:1},
+  {id:12,name:"Lot 3 stylos gel",cat:"papeterie",emoji:"🖊️",bg:"p5",badge:null,price:2},
+  {id:13,name:"Écouteurs filaires",cat:"tech",emoji:"🎧",bg:"p8",badge:null,price:8},
+  {id:14,name:"Shampooing 200ml",cat:"hygiene",emoji:"🚿",bg:"p4",badge:null,price:4},
+  {id:15,name:"Chocolat Kochoko noir",cat:"snacks",emoji:"🍫",bg:"p1",badge:"hot",price:2},
+  {id:16,name:"Batterie externe 5000mAh",cat:"tech",emoji:"🔋",bg:"p8",badge:"new",price:12},
+  {id:17,name:"Thé glacé citron 33cl",cat:"boissons",emoji:"🍋",bg:"p6",badge:null,price:2},
+  {id:18,name:"Dorayaki anko",cat:"snacks",emoji:"🥮",bg:"p1",badge:"new",price:2},
+];
+
+const catLabel=c=>({snacks:"🍜 Snacks",boissons:"🧋 Boissons",hygiene:"🧴 Hygiène",papeterie:"🖊️ Papeterie",tech:"🔌 Tech",frais:"🥗 Frais"}[c]||c);
+let cart=[];
+
+function renderProds(id,prods){
+  const el=document.getElementById(id); if(!el)return;
+  el.innerHTML=prods.map(p=>`
+    <div class="prod-card" onclick="addToCart(${p.id})">
+      <div class="pc-img ${p.bg}"><span>${p.emoji}</span><div class="shine"></div>
+      ${p.badge==='hot'?'<div class="pc-badge pb-hot">🔥 Top</div>':p.badge==='new'?'<div class="pc-badge pb-new">✨ Nouveau</div>':''}
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">${catLabel(p.cat)}</div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-foot">
+          <div class="pc-price">${p.price} FꝂ</div>
+          <button class="pc-add" id="add-${p.id}" onclick="event.stopPropagation();addToCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function selectCat(cat,el){
+  document.querySelectorAll('#home-cats .cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderProds('home-prods',(cat==='all'?PRODUCTS:PRODUCTS.filter(p=>p.cat===cat)).slice(0,8));
+}
+function filterCat(cat,el){
+  document.querySelectorAll('.cf-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderProds('cat-prods',cat==='all'?PRODUCTS:PRODUCTS.filter(p=>p.cat===cat));
+}
+
+function addToCart(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  const ex=cart.find(x=>x.id===id);
+  if(ex)ex.qty++;else cart.push({...p,qty:1});
+  updateCart();
+  const btn=document.getElementById('add-'+id);
+  if(btn){btn.textContent='✓';btn.classList.add('added');setTimeout(()=>{btn.textContent='+';btn.classList.remove('added');},1200);}
+  toast(`${p.emoji} ${p.name} ajouté !`);
+}
+function changeQty(id,d){
+  const item=cart.find(x=>x.id===id); if(!item)return;
+  item.qty+=d; if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+  updateCart();
+}
+function updateCart(){
+  const count=cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cartPip').textContent=count;
+  document.getElementById('p-cart-count').textContent=count;
+  const el=document.getElementById('cartItems');
+  const foot=document.getElementById('cartFoot');
+  if(!cart.length){
+    el.innerHTML='<div class="cs-empty"><div class="cs-empty-icon">🛒</div><div class="cs-empty-txt">Panier vide.<br/>Le kombini est ouvert 24h/24 !</div></div>';
+    foot.style.display='none';return;
+  }
+  foot.style.display='block';
+  el.innerHTML=cart.map(item=>`
+    <div class="cart-item">
+      <div class="ci-emoji">${item.emoji}</div>
+      <div class="ci-info"><div class="ci-name">${item.name}</div><div class="ci-cat">${catLabel(item.cat)}</div></div>
+      <div class="ci-right">
+        <div class="ci-price">${item.qty*item.price} FꝂ</div>
+        <div class="ci-qty">
+          <div class="qb" onclick="changeQty(${item.id},-1)">−</div>
+          <div class="qn">${item.qty}</div>
+          <div class="qb" onclick="changeQty(${item.id},1)">+</div>
+        </div>
+      </div>
+    </div>`).join('');
+  const sub=cart.reduce((s,c)=>s+c.qty*c.price,0);
+  const ship=sub>=15?0:2, tot=sub+ship;
+  document.getElementById('sub-txt').textContent=sub+' FꝂ';
+  document.getElementById('ship-txt').textContent=sub>=15?'Gratuite 🎉':'2 FꝂ';
+  document.getElementById('tot-txt').textContent=tot+' FꝂ';
+  document.getElementById('co-txt').textContent=tot+' FꝂ';
+}
+function openCart(){document.getElementById('cartSheet').classList.add('open');document.getElementById('ov').classList.add('open');}
+function closeCart(){document.getElementById('cartSheet').classList.remove('open');document.getElementById('ov').classList.remove('open');}
+function checkout(){toast('🎉 Commande validée ! Merci !');cart=[];updateCart();closeCart();}
+
+// Search
+const si=document.getElementById('searchInput'),sr=document.getElementById('searchResults');
+si.addEventListener('input',function(){
+  const q=this.value.trim().toLowerCase();
+  if(!q){sr.classList.remove('show');return;}
+  const res=PRODUCTS.filter(p=>p.name.toLowerCase().includes(q)||catLabel(p.cat).toLowerCase().includes(q)).slice(0,5);
+  if(!res.length){sr.classList.remove('show');return;}
+  sr.innerHTML=res.map(p=>`<div class="sr-item" onclick="searchAdd(${p.id})"><div class="sr-emoji">${p.emoji}</div><div><div class="sr-name">${p.name}</div><div class="sr-cat">${catLabel(p.cat)}</div></div><div class="sr-price">${p.price} FꝂ</div></div>`).join('');
+  sr.classList.add('show');
+});
+function searchAdd(id){addToCart(id);si.value='';sr.classList.remove('show');}
+document.addEventListener('click',e=>{if(!e.target.closest('.searchbar'))sr.classList.remove('show');});
+
+function switchTab(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('scrollEl').scrollTop=0;
+  if(tab==='catalogue')renderProds('cat-prods',PRODUCTS);
+}
+
+function updateClock(){
+  const n=new Date();
+  document.getElementById('live-time').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+}
+setInterval(updateClock,1000);updateClock();
+
+let _t;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(_t);_t=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderProds('home-prods',PRODUCTS.slice(0,8));
+renderProds('cat-prods',PRODUCTS);
+</script>
+</body>
+</html>
